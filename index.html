@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COCA-COLA — Taste The Feeling</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000}
+body{font-family:'Inter',sans-serif;color:#fff;overflow:hidden}
+.wrap{position:relative;width:100%;max-width:420px;height:100dvh;margin:0 auto;overflow:hidden;background:#E4002B}
+/* VIDEO BACKGROUND - SIMPLE, NO FIXED, NO TRANSFORM */
+#introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.45) 100%);z-index:1}
+@keyframes bubble{0%{transform:translateY(0);opacity:0}10%{opacity:.7}100%{transform:translateY(-700px);opacity:0}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shake{animation:shake .4s}
+.bubble{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,.05));animation:bubble linear infinite;z-index:2}
+.login-sheet{position:absolute;left:14px;right:14px;bottom:14px;background:#141414;border:1px solid rgba(255,255,255,.2);border-radius:26px;padding:20px 18px;z-index:5}
+.tab{display:flex;background:rgba(255,255,255,.08);padding:4px;border-radius:100px;margin:14px 0}.tab button{flex:1;border:none;padding:10px;border-radius:100px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#aaa}.tab button.on{background:#fff;color:#111}
+.inp{width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:14px;outline:none;margin-bottom:10px}.inp::placeholder{color:#999}.inp:focus{border-color:#E4002B}
+.inp.error{border-color:#FF3B30 !important;background:rgba(255,59,48,.1)}
+.btn-red{width:100%;background:#E4002B;color:#fff;border:none;padding:14px;border-radius:100px;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#fff;color:#111;padding:12px 18px;border-radius:100px;font-weight:700;font-size:13px;z-index:100;transition:.4s;max-width:90%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style></head>
+<body>
+<div class="wrap">
+<div id="toast" class="toast">Welcome back 👋</div>
+
+<!-- VIDEO BACKGROUND -->
+<video id="introVideo" autoplay muted loop playsinline preload="auto" src="intro.mp4"></video>
+
+<div class="shade"></div>
+<div class="bubble" style="left:12%;width:12px;height:12px;animation-duration:4s"></div>
+<div class="bubble" style="left:35%;width:20px;height:20px;animation-duration:5.5s;animation-delay:1s"></div>
+<div class="bubble" style="left:70%;width:10px;height:10px;animation-duration:3.8s"></div>
+
+<!-- TOP -->
+<div style="position:absolute;top:0;left:0;right:0;padding:16px;display:flex;justify-content:space-between;z-index:3"><span style="background:rgba(255,255,255,.2);padding:7px 12px;border-radius:100px;font-size:11px">Abuja • 20 min</span><span style="background:#E4002B;padding:7px 12px;border-radius:100px;font-size:11px;font-weight:800">TRENDING</span></div>
+
+<!-- TITLE -->
+<div style="position:absolute;top:60px;left:0;right:0;text-align:center;z-index:3"><p style="letter-spacing:6px;font-size:10px;opacity:.9">REAL MOMENTS • EST. 1886</p><h1 style="font-family:'Playfair Display',serif;font-style:italic;font-size:50px;line-height:.9;margin-top:8px">Coca-Cola</h1><h2 style="font-size:28px;font-weight:900;line-height:.95;margin-top:10px">TASTE THE<br><span style="background:linear-gradient(90deg,#FF3B30,#fff,#FF3B30);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite">FEELING</span></h2><p style="font-size:12px;opacity:.85;margin-top:8px">Ice cold. Delivered to your door.</p>
+<p id="videoStatus" style="font-size:11px;margin-top:10px;background:rgba(0,0,0,.5);display:inline-block;padding:5px 10px;border-radius:100px">Loading video...</p>
+</div>
+
+<!-- LOGIN SHEET — ALWAYS VISIBLE -->
+<div class="login-sheet">
+<div style="width:36px;height:4px;background:rgba(255,255,255,.25);border-radius:100px;margin:0 auto 12px"></div>
+<h3 style="font-size:20px;font-weight:800">Welcome Back</h3><p style="font-size:12.5px;color:#999;margin:4px 0 2px">Sign in to continue</p>
+<div class="tab"><button id="tabLogin" class="on" onclick="switchTab('login')">Login</button><button id="tabSignup" onclick="switchTab('signup')">Sign Up</button></div>
+<div id="formLogin">
+<input id="loginName" class="inp" placeholder="Your name • e.g. Chiamaka">
+<div style="position:relative"><span style="position:absolute;left:14px;top:12px;font-size:13px">🇳🇬 +234</span><input id="loginPhone" class="inp" placeholder="803 123 4567" style="padding-left:78px" inputmode="numeric"></div>
+<div style="position:relative"><input id="loginPass" type="password" class="inp" placeholder="Password" style="padding-right:44px"><span onclick="togglePass('loginPass',this)" style="position:absolute;right:14px;top:12px;cursor:pointer">👁️</span></div>
+<button id="loginBtn" class="btn-red" onclick="doLogin()"><span class="spinner" id="loginSpin"></span><span id="loginBtnText">Login →</span></button>
+<p style="text-align:center;font-size:11px;color:#888;margin-top:10px">No account? Tap <b style="color:#fff" onclick="switchTab('signup')">Sign Up</b></p>
+</div>
+<div id="formSignup" style="display:none">
+<input id="signName" class="inp" placeholder="Full name">
+<div style="position:relative"><span style="position:absolute;left:14px;top:12px;font-size:13px">🇳🇬 +234</span><input id="signPhone" class="inp" placeholder="803 123 4567" style="padding-left:78px" inputmode="numeric"></div>
+<input id="signEmail" class="inp" placeholder="Email (optional)" type="email">
+<input id="signPass" type="password" class="inp" placeholder="Create password (min 4)">
+<button class="btn-red" onclick="doSignup()">Create Account →</button>
+<p style="text-align:center;font-size:11px;color:#888;margin-top:10px">Already get account? Tap <b style="color:#fff" onclick="switchTab('login')">Login</b></p>
+</div>
+</div>
+</div>
+
+<script>
+function switchTab(t){document.getElementById('tabLogin').classList.toggle('on',t=='login');document.getElementById('tabSignup').classList.toggle('on',t=='signup');document.getElementById('formLogin').style.display=t=='login'?'block':'none';document.getElementById('formSignup').style.display=t=='signup'?'block':'none';}
+function cleanPhone(v){return (v||'').replace(/\D/g,'')}
+function normalizePhone(raw){let d=cleanPhone(raw);if(d.startsWith('234'))d='0'+d.slice(3);if(d.length===10&&/^[789]/.test(d))d='0'+d;return d}
+function isValidNigerianPhone(raw){let d=normalizePhone(raw);if(d.length!==11||d[0]!=='0')return false;if(!['070','071','080','081','090','091'].includes(d.slice(0,3)))return false;return /^\d{11}$/.test(d)}
+function mark(el,ok){el.classList.remove('error');if(ok)return true;el.classList.add('error','shake');setTimeout(()=>el.classList.remove('shake'),450);return false}
+function togglePass(id,icon){let e=document.getElementById(id);e.type=e.type==='password'?'text':'password';icon.textContent=e.type==='password'?'👁️':'🙈'}
+function getUsers(){try{return JSON.parse(localStorage.getItem('cokeUsers')||'[]')}catch(e){return []}}
+function saveUsers(u){localStorage.setItem('cokeUsers',JSON.stringify(u))}
+function showToast(m){let t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function doSignup(){let name=document.getElementById('signName'),phone=document.getElementById('signPhone'),email=document.getElementById('signEmail'),pass=document.getElementById('signPass');if(!(mark(name,name.value.trim().length>=3)&&mark(phone,isValidNigerianPhone(phone.value))&&mark(pass,pass.value.length>=4)))return;let users=getUsers();let p=normalizePhone(phone.value);if(users.find(u=>u.phone===p)){showToast('This phone don sign up before. Login instead.');switchTab('login');return}users.push({name:name.value.trim(),phone:p,email:email.value.trim(),pass:pass.value});saveUsers(users);localStorage.setItem('cokeSession',JSON.stringify({name:name.value.trim(),phone:p}));localStorage.setItem('cokeCustomer',JSON.stringify({name:name.value.trim(),phone:p}));showToast('Welcome, '+name.value.split(' ')[0]+' 👋');setTimeout(()=>window.location.href='home.html',600);}
+function doLogin(){let name=document.getElementById('loginName'),phone=document.getElementById('loginPhone'),pass=document.getElementById('loginPass');if(!(mark(name,name.value.trim().length>=3)&&mark(phone,isValidNigerianPhone(phone.value))&&mark(pass,pass.value.length>=4)))return;let users=getUsers();let p=normalizePhone(phone.value);let user=users.find(u=>u.phone===p);if(!user){showToast('No account with this phone. Sign Up first.');switchTab('signup');document.getElementById('signPhone').value=phone.value;document.getElementById('signName').value=name.value;return}if(user.pass!==pass.value){showToast('Password no correct.');mark(pass,false);return}if(user.name.toLowerCase()!==name.value.trim().toLowerCase()){showToast('Name no match this phone.');mark(name,false);return}document.getElementById('loginSpin').style.display='block';document.getElementById('loginBtnText').textContent='Logging in...';localStorage.setItem('cokeSession',JSON.stringify({name:user.name,phone:user.phone}));localStorage.setItem('cokeCustomer',JSON.stringify({name:user.name,phone:user.phone}));setTimeout(()=>window.location.href='home.html',600);}
+
+// VIDEO CHECK — go tell you if video dey or no
+let v=document.getElementById('introVideo');
+let st=document.getElementById('videoStatus');
+v.muted=true;
+v.play().then(()=>{ st.textContent='✅ Video playing — intro.mp4 found'; }).catch(()=>{ st.textContent='Tap screen to play video'; document.addEventListener('touchstart',()=>v.play(),{once:true}); });
+v.addEventListener('canplay',()=>{ st.textContent='✅ Video playing — intro.mp4 found'; });
+v.addEventListener('error',()=>{ st.textContent='❌ intro.mp4 NOT FOUND — check file name'; document.querySelector('.wrap').style.background='#E4002B'; });
+setTimeout(()=>{ if(v.readyState===0){ st.textContent='❌ intro.mp4 NOT FOUND — rename file to intro.mp4'; } },3000);
+
+// NO AUTO-REDIRECT — so you go see login every time. If you don login before and you want go home, clear site data or logout for profile.
+</script>
+</body></html>
